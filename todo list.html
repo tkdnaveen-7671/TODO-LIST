@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Styled To-Do list</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    text-align: center;
+}
+
+h2 {
+    margin-top: 150px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 30px;
+    color: black;
+}
+
+.box {
+    
+    background: rgba(255,255,255,0.95);
+    color: black;
+    width: 380px;
+    
+    margin: auto;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+input {
+    padding: 8px;
+    margin: 5px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 8px 12px;
+    margin: 5px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    opacity: 0.8;
+}
+
+.add-btn {
+    background: #4CAF50;
+    color: white;
+}
+
+.filter-btn {
+    background: #ddd;
+}
+
+.delete-btn {
+    background: #ff4d4d;
+    color: white;
+    margin-left: 10px;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    background: #f4f4f4;
+    margin: 10px 0;
+    padding: 10px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: 0.3s;
+}
+
+li:hover {
+    transform: scale(1.03);
+}
+
+.completed {
+    text-decoration: line-through;
+    color: gray;
+}
+</style>
+</head>
+
+<body>
+
+<h2>📝 To-Do List</h2>
+
+<div class="box">
+
+<input type="text" id="task" placeholder="Enter task"><br>
+<input type="date" id="date">
+<input type="time" id="time"><br>
+
+<button class="add-btn" onclick="addTask()">Add Task</button>
+
+<br><br>
+<button class="filter-btn" onclick="filterTasks('all')">All</button>
+<button class="filter-btn" onclick="filterTasks('completed')">Completed</button>
+<button class="filter-btn" onclick="filterTasks('pending')">Pending</button>
+
+<ul id="list"></ul>
+
+</div>
+
+<script>
+let tasks = [];
+let currentFilter = 'all';
+
+function addTask() {
+    let text = document.getElementById("task").value;
+    let date = document.getElementById("date").value;
+    let time = document.getElementById("time").value;
+
+    if (text == "") {
+        alert("Enter task");
+        return;
+    }
+
+    tasks.push({text, date, time, done:false, reminded:false});
+    showTasks();
+}
+
+function showTasks() {
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    tasks.forEach((t, i) => {
+        if (currentFilter === 'completed' && !t.done) return;
+        if (currentFilter === 'pending' && t.done) return;
+
+        list.innerHTML += `
+        <li onclick="done(${i})" class="${t.done?'completed':''}">
+            <span>${t.text} (${t.date || ''} ${t.time || ''})</span>
+            <button class="delete-btn" onclick="del(${i}); event.stopPropagation();">X</button>
+        </li>`;
+    });
+}
+
+function filterTasks(type) {
+    currentFilter = type;
+    showTasks();
+}
+
+function done(i) {
+    tasks[i].done = !tasks[i].done;
+    showTasks();
+}
+
+function del(i) {
+    tasks.splice(i,1);
+    showTasks();
+}
+
+// Reminder
+setInterval(() => {
+    let now = new Date();
+
+    tasks.forEach(t => {
+        if (t.date && t.time && !t.reminded) {
+            let taskTime = new Date(t.date + "T" + t.time);
+
+            if (now >= taskTime) {
+                alert("⏰ Reminder: " + t.text);
+                t.reminded = true;
+            }
+        }
+    });
+}, 1000);
+
+</script>
+
+</body>
+</html>
